@@ -7,8 +7,12 @@ export { createClient } from "./client.js";
 export type {
   Client,
   ClientOptions,
+  ConvertImageRequest,
+  ConvertImageResponse,
   GetAllowanceRequest,
   GetAllowanceResponse,
+  GetVectorRequest,
+  GetVectorResponse,
   HealthRequest,
   HealthResponse,
 } from "./client.js";

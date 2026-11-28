@@ -1,9 +1,15 @@
 /* oxlint-disable anti-slop/no-runtime-typeof -- Validate untrusted HTTP payloads at this dependency-free transport boundary. */
-// Vectali's binary/multipart adapter around the pinned Forge JSON client.
-import { createClient as createJsonClient, ApiError } from "./generated/index.js";
-import { ConversionCodec } from "./generated/models.js";
-import type { ClientOptions, Conversion, RequestOptions } from "./generated/index.js";
-import { routes, limits, formats, idempotencyPattern } from "./contract.js";
+// Vectali's validation and safe defaults around the pinned Forge client.
+import {
+  createClient as createGeneratedClient,
+  ApiError,
+} from "./generated/index.js";
+import type {
+  ClientOptions,
+  Conversion,
+  RequestOptions,
+} from "./generated/index.js";
+import { limits, formats, idempotencyPattern } from "./contract.js";
 
 export { ApiError };
 
@@ -41,7 +47,8 @@ export function createClient(options: VectaliOptions) {
   if (
     (base.protocol !== "https:" &&
       !(
-        base.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(base.hostname)
+        base.protocol === "http:" &&
+        ["localhost", "127.0.0.1", "[::1]"].includes(base.hostname)
       )) ||
     base.username ||
     base.password ||
@@ -49,53 +56,33 @@ export function createClient(options: VectaliOptions) {
     base.hash ||
     base.pathname !== "/"
   )
-    throw new Error("baseUrl must be an HTTPS origin (HTTP is allowed on localhost).");
+    throw new Error(
+      "baseUrl must be an HTTPS origin (HTTP is allowed on localhost).",
+    );
   const transport = options.fetch ?? globalThis.fetch;
   // Refuse redirects so credentials and uploaded artwork stay on the configured origin.
-  const safeFetch: typeof fetch = (input, init) => transport(input, { ...init, redirect: "error" });
-  const client = createJsonClient({ ...options, baseUrl: base.origin, fetch: safeFetch });
-
-  async function request(path: string, init: RequestInit, call: RequestOptions = {}) {
-    const headers = new Headers(options.headers);
-    new Headers(call.headers).forEach((value, key) => headers.set(key, value));
-    new Headers(init.headers).forEach((value, key) => headers.set(key, value));
-    headers.set("Authorization", `Bearer ${options.token}`);
-    const url = new URL(path, base);
-
-    for (const source of [options.query, call.query])
-      source?.forEach((value, key) => url.searchParams.append(key, value));
-    const response = await safeFetch(url, { ...init, headers, signal: call.signal });
-    call.onResponse?.(response);
-
-    if (!response.ok) {
-      const text = await response.text();
-      let details: unknown = text;
-
-      try {
-        details = JSON.parse(text);
-      } catch {
-        /* Preserve non-JSON edge failures. */
-      }
-
-      const message =
-        details &&
-        typeof details === "object" &&
-        "error" in details &&
-        typeof details.error === "string"
-          ? details.error
-          : `Vectali request failed (${response.status})`;
-
-      throw new ApiError(message, response, details);
-    }
-
-    return response;
-  }
+  const safeFetch: typeof fetch = (input, init) =>
+    transport(input, { ...init, redirect: "error" });
+  const client = createGeneratedClient({
+    ...options,
+    baseUrl: base.origin,
+    fetch: safeFetch,
+  });
 
   return {
     ...client,
-    async convertImage(input: ConvertImageRequest, call?: RequestOptions): Promise<Conversion> {
-      if (!(input.image instanceof Blob) || !input.image.size || input.image.size > limits.bytes)
-        throw new Error(`Supply a nonempty image of at most ${limits.bytes} bytes.`);
+    async convertImage(
+      input: ConvertImageRequest,
+      call?: RequestOptions,
+    ): Promise<Conversion> {
+      if (
+        !(input.image instanceof Blob) ||
+        !input.image.size ||
+        input.image.size > limits.bytes
+      )
+        throw new Error(
+          `Supply a nonempty image of at most ${limits.bytes} bytes.`,
+        );
 
       if (!new RegExp(idempotencyPattern).test(input.idempotencyKey))
         throw new Error(
@@ -104,38 +91,48 @@ export function createClient(options: VectaliOptions) {
       const body = new FormData();
       body.set("image", input.image, input.filename ?? "image.png");
 
-      const response = await request(
-        routes.convertImage,
-        { method: "POST", body, headers: { "Idempotency-Key": input.idempotencyKey } },
-        call,
+      let response!: Response;
+      const headers = new Headers(call?.headers);
+      headers.set("Idempotency-Key", input.idempotencyKey);
+      const decoded = await client.convertImage(
+        { body },
+        {
+          ...call,
+          headers,
+          onResponse(value) {
+            response = value;
+            call?.onResponse?.(value);
+          },
+        },
       );
-
-      const decoded = ConversionCodec.decode(await response.json());
-
       if (!isConversion(decoded))
         throw new ApiError("Invalid conversion response", response, decoded);
 
       return decoded;
     },
-    async getVector(input: DownloadRequest, call?: RequestOptions): Promise<VectorDownload> {
+    async getVector(
+      input: DownloadRequest,
+      call?: RequestOptions,
+    ): Promise<VectorDownload> {
       if (
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
           input.conversionId,
         ) ||
         !formats.includes(input.format)
       )
-        throw new Error("Supply a conversion UUID and svg, pdf, eps or dxf format.");
+        throw new Error(
+          "Supply a conversion UUID and svg, pdf, eps or dxf format.",
+        );
 
-      const path = routes.getVector
-        .replace("{conversion_id}", encodeURIComponent(input.conversionId))
-        .replace("{format}", input.format);
-
-      const response = await request(path, { method: "GET" }, call);
-
-      return {
-        bytes: new Uint8Array(await response.arrayBuffer()),
-        contentType: response.headers.get("Content-Type") ?? "application/octet-stream",
-      };
+      let contentType = "application/octet-stream";
+      const bytes = await client.getVector(input, {
+        ...call,
+        onResponse(response) {
+          contentType = response.headers.get("Content-Type") ?? contentType;
+          call?.onResponse?.(response);
+        },
+      });
+      return { bytes, contentType };
     },
   };
 }

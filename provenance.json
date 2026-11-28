@@ -1,16 +1,28 @@
 {
-  "pipeline_sha256": "0ebc261591bf8aa23687161cc3d13ce2849ff5469510c4a647d2f8fe2138d94b",
+  "pipeline_sha256": "9c767fd71e3c67088047783c2cfe8a0045a09110c60647e0c7c914516ca97f13",
   "license_sha256": "a3079476c950413bc44b09219fe14c2ed9e6bb2f57c206168be01aa02f422941",
   "schema_sha256": "7123b63b472d4832470839cf40b98ccbaaf27cae7a244bc6dc792088d2296597",
   "forge": {
-    "repository": "https://github.com/cloudflare/forge.git",
-    "revision": "8b5edc30de709c25e9cd5379ef08a93c57aacfa7",
+    "repository": "https://github.com/vectali/forge.git",
+    "revision": "be2b6ec21b431b37c49f81782cb41f71f4bcc695",
     "version": "0.3.0",
     "rust": "1.99.0",
     "targets": [
       "ts",
       "mcp"
-    ]
+    ],
+    "upstream_repository": "https://github.com/cloudflare/forge.git",
+    "upstream_revision": "8b5edc30de709c25e9cd5379ef08a93c57aacfa7",
+    "patch_pr": "https://github.com/cloudflare/forge/pull/184"
+  },
+  "release_version": "0.1.2",
+  "release": {
+    "format": 1,
+    "version": "0.1.2",
+    "schema_version": "1.0.0",
+    "schema_sha256": "7123b63b472d4832470839cf40b98ccbaaf27cae7a244bc6dc792088d2296597",
+    "source_commit": "e14638354fdf7a8efca322d40024586d248f99e0",
+    "generator_revision": "e48809ccaf973f3211d288c70bf326dfbb6dcc8a"
   },
   "templates": {
     "templates/cli/cli.ts": "34d7c7b1b3b521f02dffa26b62e40513086ebb10788d49a0328305fe86cab0cb",
@@ -19,10 +31,11 @@
     "templates/mcp/integration.test.mjs": "04d49a458a4c83047f983f1e1ea35a9052ce2277a5ad626ab58f99aa0eac8704",
     "templates/mcp/package-lock.json": "3a4d5119e8085e71ebc956eeedbfe6bce6c18601c25b3fc9a0097852cf94358c",
     "templates/mcp/server.ts": "51da39525d9a55a2eb8cd02479ee1daf87a7939c2fb098ec73db7791c7a49a7d",
+    "templates/openapi/schema-published.yml": "26a8f37b8a2e21d049975224a1ad6a98a70c305b7b378cf9361a0f8f172bcd28",
     "templates/python/client.py": "1b9e9f9e9ceb392b20b1968582dff88f6fc9713105b9361296e03b7f67c0e2b3",
     "templates/python/test_client.py": "e6c1a9a158f04d63b76701aa8c12ec6fb7247a620c14f73548abfb35a5f87ebf",
     "templates/typescript/client.test.mjs": "1012b9db8018977af0669c675f452ddbee603897e85ea2a2eb5363154dfba240",
-    "templates/typescript/index.ts": "dc8d9d5d320865295e8c4f955480e2b714f0efda9ab801d4897a87852c4e2530",
+    "templates/typescript/index.ts": "944ba3cbdecf7b2569bf13928592a1a55427d39d74230b9613f20a2c16209f02",
     "templates/typescript/package-lock.json": "79ecb90c2a3e237b997573d03099a7cf7ae07a4ed6dc780a2a5d8b9cdc8901f2"
   }
 }

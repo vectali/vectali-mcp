@@ -7,7 +7,11 @@ import {
   type RequestOptions,
   Transport,
 } from "./_/index.js";
-import type { BillingSummary } from "./models.js";
+import {
+  type BillingSummary,
+  type Conversion,
+  ConversionCodec,
+} from "./models.js";
 
 export interface ClientOptions extends BaseClientOptions {
   /**
@@ -18,6 +22,27 @@ export interface ClientOptions extends BaseClientOptions {
 
 export interface Client {
   /**
+   * Convert a PNG, JPG, GIF, BMP or WebP into SVG
+   *
+   * Use for user-requested vectorization. Maximum 10 MiB and 4000000 pixels
+   * (4096 per side). Requires remaining monthly API allowance or granted API
+   * credits. One successful request consumes one conversion. Reuse the same
+   * Idempotency-Key and image when retrying. Processing can take up to 240
+   * seconds. Plan-based limits are shared across API keys, browser sessions,
+   * legacy routes and MCP. Starter permits 60 requests/minute, 6
+   * conversion/export attempts/minute and one concurrent engine job; larger
+   * plans permit 120–300 requests/minute, 12–60 engine attempts/minute and two
+   * concurrent engine jobs. See x-vectali-plan-limits and
+   * https://vectali.com/docs/api-lifecycle/#rate-limits. PDF/EPS/DXF exports
+   * share the engine budget; saved SVG downloads do not. Attempts, including
+   * invalid requests and completed retries, count toward the minute budget.
+   * RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset and RateLimit-Scope
+   * identify the applicable window; Retry-After accompanies 429. Concurrency
+   * limits return concurrency_limited and X-Concurrency-Limit. Photos and tiny
+   * details may need manual cleanup.
+   */
+  convertImage(request: ConvertImageRequest, options?: RequestOptions): Promise<ConvertImageResponse>;
+  /**
    * Read current account allowance
    *
    * Read monthly API allowance (apiStarter.remaining), granted API credits
@@ -27,6 +52,18 @@ export interface Client {
    * shared with legacy routes and MCP; see x-vectali-plan-limits.
    */
   getAllowance(request?: GetAllowanceRequest, options?: RequestOptions): Promise<GetAllowanceResponse>;
+  /**
+   * Download an owned vector as SVG, PDF, EPS or DXF
+   *
+   * Export the saved SVG after validating account ownership. Native PDF/EPS/DXF
+   * generation also shares the account engine-attempt and concurrency limits;
+   * saved SVG downloads need no engine slot. PDF preserves vector paint; EPS
+   * uses a white matte and simplifies mesh paint. DXF exports outlines in
+   * millimeters at 96 px/inch. Does not consume another conversion. Account
+   * request limits depend on the active API plan and are shared with legacy
+   * routes and MCP; see x-vectali-plan-limits.
+   */
+  getVector(request: GetVectorRequest, options?: RequestOptions): Promise<GetVectorResponse>;
   /**
    * Check service availability
    *
@@ -42,14 +79,29 @@ export function createClient(options: ClientOptions): Client {
 
 export function bind(transport: Transport): Client {
   return {
+    convertImage: (request, options) => transport.send(ConvertImageOperation, request, options),
     getAllowance: (request, options) => transport.send(GetAllowanceOperation, request, options),
+    getVector: (request, options) => transport.send(GetVectorOperation, request, options),
     health: (request, options) => transport.send(HealthOperation, request, options),
   };
 }
 
+export interface ConvertImageRequest {
+  body: FormData;
+}
+
+export type ConvertImageResponse = Conversion;
+
 export interface GetAllowanceRequest {}
 
 export type GetAllowanceResponse = BillingSummary;
+
+export interface GetVectorRequest {
+  conversionId: string;
+  format: "svg" | "pdf" | "eps" | "dxf";
+}
+
+export type GetVectorResponse = Uint8Array;
 
 export interface HealthRequest {}
 
@@ -57,11 +109,27 @@ export interface HealthResponse {
   ok: true;
 }
 
+const ConvertImageOperation: Operation = {
+  method: "POST",
+  route: "/api/v1/vectorize",
+  body: "nested",
+  contentType: "multipart/form-data",
+  response: ConversionCodec,
+  errors: { "400": true, "401": true, "402": true, "403": true, "409": true, "413": true, "415": true, "422": true, "429": true, "500": true, "502": true, "503": true },
+};
+
 const GetAllowanceOperation: Operation = {
   method: "GET",
   route: "/api/v1/billing",
   response: null,
   errors: { "401": true, "403": true, "429": true, "500": true, "503": true },
+};
+
+const GetVectorOperation: Operation = {
+  method: "GET",
+  route: "/api/v1/files/{conversionId}/{format}",
+  responseType: "bytes",
+  errors: { "400": true, "401": true, "403": true, "404": true, "429": true, "500": true, "502": true, "503": true },
 };
 
 const HealthOperation: Operation = {
