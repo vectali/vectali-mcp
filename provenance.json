@@ -1,0 +1,26 @@
+{
+  "schema_sha256": "7123b63b472d4832470839cf40b98ccbaaf27cae7a244bc6dc792088d2296597",
+  "forge": {
+    "repository": "https://github.com/cloudflare/forge.git",
+    "revision": "8b5edc30de709c25e9cd5379ef08a93c57aacfa7",
+    "version": "0.3.0",
+    "rust": "1.99.0",
+    "targets": [
+      "ts",
+      "mcp"
+    ]
+  },
+  "templates": {
+    "templates/cli/cli.ts": "521f062e9741bf3bd6cd337ff818fe98041ad7a6641501d29e7f75daa636f180",
+    "templates/cli/integration.test.mjs": "a0478ae7d95158654d81f288da88729e146aa8888ef31885ab003201d6fd0496",
+    "templates/cli/package-lock.json": "6bbd971b0d5313ea3b0b343ba6de5df3efc7a8e1252bebef5ba22f14b498158a",
+    "templates/mcp/integration.test.mjs": "04d49a458a4c83047f983f1e1ea35a9052ce2277a5ad626ab58f99aa0eac8704",
+    "templates/mcp/package-lock.json": "3a4d5119e8085e71ebc956eeedbfe6bce6c18601c25b3fc9a0097852cf94358c",
+    "templates/mcp/server.ts": "9df545ff3fd1070a81c2ed743897f70edf1118c17ccd0ada7a3fef75fc29a8cd",
+    "templates/python/client.py": "1b9e9f9e9ceb392b20b1968582dff88f6fc9713105b9361296e03b7f67c0e2b3",
+    "templates/python/test_client.py": "e6c1a9a158f04d63b76701aa8c12ec6fb7247a620c14f73548abfb35a5f87ebf",
+    "templates/typescript/client.test.mjs": "1012b9db8018977af0669c675f452ddbee603897e85ea2a2eb5363154dfba240",
+    "templates/typescript/index.ts": "dc8d9d5d320865295e8c4f955480e2b714f0efda9ab801d4897a87852c4e2530",
+    "templates/typescript/package-lock.json": "79ecb90c2a3e237b997573d03099a7cf7ae07a4ed6dc780a2a5d8b9cdc8901f2"
+  }
+}
