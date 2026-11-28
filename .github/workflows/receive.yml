@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   receive:
-    uses: vectali/api-tooling/.github/workflows/consume.yml@a54ff369769fbeb3a342e79a66ddfddba9558770
+    uses: vectali/api-tooling/.github/workflows/consume.yml@e48809ccaf973f3211d288c70bf326dfbb6dcc8a
     with:
       tag: ${{ inputs.tag || github.event.client_payload.tag }}
       target: mcp
-      pipeline_revision: a54ff369769fbeb3a342e79a66ddfddba9558770
+      pipeline_revision: e48809ccaf973f3211d288c70bf326dfbb6dcc8a
