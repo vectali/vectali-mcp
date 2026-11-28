@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { pathToFileURL } from "node:url";
 import { z } from "zod";
 import { formats, idempotencyPattern } from "./sdk/contract.js";
 import { Server } from "@modelcontextprotocol/server";
@@ -137,7 +138,7 @@ export function createServer(token: string, baseUrl?: string) {
   return server;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const token = process.env.VECTALI_API_KEY;
 
   if (!token) {
