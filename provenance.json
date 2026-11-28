@@ -1,5 +1,5 @@
 {
-  "pipeline_sha256": "9c767fd71e3c67088047783c2cfe8a0045a09110c60647e0c7c914516ca97f13",
+  "pipeline_sha256": "2b85ab694e2b36f405d327019dffbad2b768c13608f65433b3d013732805bd2f",
   "license_sha256": "a3079476c950413bc44b09219fe14c2ed9e6bb2f57c206168be01aa02f422941",
   "schema_sha256": "7123b63b472d4832470839cf40b98ccbaaf27cae7a244bc6dc792088d2296597",
   "forge": {
@@ -15,27 +15,57 @@
     "upstream_revision": "8b5edc30de709c25e9cd5379ef08a93c57aacfa7",
     "patch_pr": "https://github.com/cloudflare/forge/pull/184"
   },
-  "release_version": "0.1.2",
+  "openapi_generator": {
+    "version": "7.28.0",
+    "url": "https://github.com/OpenAPITools/openapi-generator/releases/download/v7.28.0/openapi-generator-cli-7.28.0.jar",
+    "sha256": "f7c002c8f0c5a6d445e796bf483faf84db32520ab6bec48fac87b93f8e56b3ca"
+  },
+  "registry_sha256": "dcab0aa793bb6b3f76281959cc00e4387df4dd514f45248854550124b83eef3b",
+  "configurations": {
+    "config/csharp.json": "27b90f942e701cac778f8d33e559dd33d6aaf960769d7454933e428dd9bf1ba7",
+    "config/go.json": "1a971e722894831650380859352c9163d1b375d681d0ffc9f040f6114e4f697d",
+    "config/java.json": "82c098f497699ae9dc71a5dc53c06628aaf2384f2b1e9f8f800d39190fafd1fb",
+    "config/php.json": "1276dc97caca81873eb4e1bb403d83052b8ddf7cf3cfd6a765dc11829ed40699",
+    "config/ruby.json": "ea3df000b487d84be3ae535f8f742fb4f03e5aa7bfe2982d625eb8e96d07a435"
+  },
+  "examples_sha256": "f14506916feccef3584d033dd815b9ec62d6aa999f6068d6f1a099615b228157",
+  "schema_projection_sha256": "5264c085e935db3e22f40fd8b95816af746a570c689742d5c9ba33d7a1c6b60c",
+  "additional_generator_sha256": "0dcba4ce8ebf0627634ab2252ecac7d7a7ac383831bc31336b7508dfe753b3d6",
+  "release_version": "0.2.0",
   "release": {
     "format": 1,
-    "version": "0.1.2",
+    "version": "0.2.0",
     "schema_version": "1.0.0",
     "schema_sha256": "7123b63b472d4832470839cf40b98ccbaaf27cae7a244bc6dc792088d2296597",
-    "source_commit": "e14638354fdf7a8efca322d40024586d248f99e0",
-    "generator_revision": "e48809ccaf973f3211d288c70bf326dfbb6dcc8a"
+    "source_commit": "4ffb396ed4cecd1d90e23d7d50a389a5dbd67dd8",
+    "generator_revision": "b7acabcffb105e8af263fdf22afbed3bcbd5dde8"
   },
   "templates": {
     "templates/cli/cli.ts": "34d7c7b1b3b521f02dffa26b62e40513086ebb10788d49a0328305fe86cab0cb",
     "templates/cli/integration.test.mjs": "a0478ae7d95158654d81f288da88729e146aa8888ef31885ab003201d6fd0496",
     "templates/cli/package-lock.json": "6bbd971b0d5313ea3b0b343ba6de5df3efc7a8e1252bebef5ba22f14b498158a",
+    "templates/csharp/Vectali.Client.sln": "d2ac087774bc4e58268f7c10cc002f23747b6ba6e5f4c881aad097d4b50f83cc",
+    "templates/csharp/src/Vectali.Client/Client/VectaliConfiguration.cs": "2c9ff00598af73cff7ef583b17e99dda7eb4073a5c192b8acc00790ca5849c61",
+    "templates/csharp/src/Vectali.Client/packages.lock.json": "4934b20873da8b697352433717ad9c0158cb1c334c97f89b798dc4446ea2522c",
+    "templates/csharp/verification/Program.cs": "d3f6a50f958448c90a01c3b34e5aed0134b02c1146917c2340c39df45d3ad21a",
+    "templates/csharp/verification/Verify.csproj": "2a18b946f4b9bba59394f3466f5cdcb2a525b1264966ee93bb4e1b90d79f81f5",
+    "templates/csharp/verification/packages.lock.json": "4445a4d599ae057c854a0096753bd77ef43c22fb27a0631f6b74891976424f79",
+    "templates/go/verification/main.go": "9bbb07a6b0c27358880d9190e14d5df8e95cab66b747f4978b94921f2a683169",
+    "templates/java/verification/Verify.java": "6c3c2bebeba5035de5e1f6b4638b0d9f07ce7586df8b78eb67ab6f86959a1417",
     "templates/mcp/integration.test.mjs": "04d49a458a4c83047f983f1e1ea35a9052ce2277a5ad626ab58f99aa0eac8704",
     "templates/mcp/package-lock.json": "3a4d5119e8085e71ebc956eeedbfe6bce6c18601c25b3fc9a0097852cf94358c",
     "templates/mcp/server.ts": "51da39525d9a55a2eb8cd02479ee1daf87a7939c2fb098ec73db7791c7a49a7d",
     "templates/openapi/schema-published.yml": "26a8f37b8a2e21d049975224a1ad6a98a70c305b7b378cf9361a0f8f172bcd28",
+    "templates/php/composer.lock": "185ad65ce1a2a71e094578b436c79eefdab1243d3f8e982834fbb04f3c683063",
+    "templates/php/verification/verify.php": "cba60c6daa82d5d7d13c09563a21601461b33a4e31160f236aac4d1de9dd845c",
     "templates/python/client.py": "1b9e9f9e9ceb392b20b1968582dff88f6fc9713105b9361296e03b7f67c0e2b3",
     "templates/python/test_client.py": "e6c1a9a158f04d63b76701aa8c12ec6fb7247a620c14f73548abfb35a5f87ebf",
+    "templates/ruby/Gemfile.lock": "039e03795dbc7b0ef27659d7edd20510bb8663f425e8d795c18e8298ab26dc6f",
+    "templates/ruby/verification/verify.rb": "7298e91415b5440feeb53f21188e671376ec33fff0acdcc5dca39098d488886e",
     "templates/typescript/client.test.mjs": "1012b9db8018977af0669c675f452ddbee603897e85ea2a2eb5363154dfba240",
     "templates/typescript/index.ts": "944ba3cbdecf7b2569bf13928592a1a55427d39d74230b9613f20a2c16209f02",
     "templates/typescript/package-lock.json": "79ecb90c2a3e237b997573d03099a7cf7ae07a4ed6dc780a2a5d8b9cdc8901f2"
-  }
+  },
+  "target": "mcp",
+  "generator": "forge"
 }
