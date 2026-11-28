@@ -1,4 +1,6 @@
 {
+  "pipeline_sha256": "f8d2a1dec2dff25dff2087332f9814f4b90405fe024c41a9e56d374d79a842a2",
+  "license_sha256": "a3079476c950413bc44b09219fe14c2ed9e6bb2f57c206168be01aa02f422941",
   "schema_sha256": "7123b63b472d4832470839cf40b98ccbaaf27cae7a244bc6dc792088d2296597",
   "forge": {
     "repository": "https://github.com/cloudflare/forge.git",
