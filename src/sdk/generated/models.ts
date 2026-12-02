@@ -4,10 +4,11 @@
 import { object } from "./_/index.js";
 
 export interface BillingSummary {
-  apiCredits: { available: number };
+  apiCredits: { available: number; granted?: number };
   apiStarter: { active: boolean; cancelAtPeriodEnd: boolean; currentPeriodEnd: string | null; currentPeriodStart: string | null; limit: number; plan?: "api_starter" | "api_growth" | "api_scale" | "api_10k" | "api_15k" | "api_20k" | "api_25k" | "api_50k" | "api_75k" | "api_100k" | null; remaining: number; status: string | null; used: number };
   availablePlans?: ("web_credit_pack" | "web_pro" | "api_starter" | "api_growth" | "api_scale" | "api_10k" | "api_15k" | "api_20k" | "api_25k" | "api_50k" | "api_75k" | "api_100k")[];
   customerPortalAvailable: boolean;
+  freeApiConversions: { limit: 3; remaining: number; used: number };
   freeExports: { limit: 3; remaining: number; used: number };
   mode: "test" | "live";
   webCredits: { available: number };

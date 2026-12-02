@@ -12,6 +12,9 @@ export const BillingSummary: JSONObject = {
       "properties": {
         "available": {
           "type": "integer"
+        },
+        "granted": {
+          "type": "integer"
         }
       },
       "required": [
@@ -124,6 +127,28 @@ export const BillingSummary: JSONObject = {
     "customerPortalAvailable": {
       "type": "boolean"
     },
+    "freeApiConversions": {
+      "properties": {
+        "limit": {
+          "enum": [
+            3
+          ],
+          "type": "integer"
+        },
+        "remaining": {
+          "type": "integer"
+        },
+        "used": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "limit",
+        "used",
+        "remaining"
+      ],
+      "type": "object"
+    },
     "freeExports": {
       "properties": {
         "limit": {
@@ -205,6 +230,7 @@ export const BillingSummary: JSONObject = {
   "required": [
     "mode",
     "freeExports",
+    "freeApiConversions",
     "webCredits",
     "apiCredits",
     "webPro",

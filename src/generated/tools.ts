@@ -136,7 +136,7 @@ export const tools: readonly Tool[] = [
   {
     name: "getAllowance",
     title: "Read current account allowance",
-    description: "Read monthly API allowance (apiStarter.remaining), granted API credits (apiCredits.available), and subscription state. Total available conversions is their sum; granted credits work without a subscription. No purchases or changes. Account request limits depend on the active API plan and are shared with legacy routes and MCP; see x-vectali-plan-limits.\n\nGET /api/v1/billing",
+    description: "Read monthly API allowance (apiStarter.remaining), free lifetime API trial conversions (freeApiConversions.remaining), and total non-subscription API credits (apiCredits.available, which combines free trial conversions and apiCredits.granted). Total available conversions is apiStarter.remaining + apiCredits.available; free trials and granted credits work without a subscription. No purchases or changes. Account request limits depend on the active API plan and are shared with legacy routes and MCP; see x-vectali-plan-limits.\n\nGET /api/v1/billing",
     inputSchema: {
       type: "object",
       properties: {},
