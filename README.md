@@ -1,13 +1,66 @@
-# Vectali local MCP server
+# Vectali Local MCP Server
 
-For local stdio MCP clients using a server-side API key. The hosted OAuth MCP at https://api.vectali.com/mcp remains the recommended connector for ChatGPT, Claude and Grok. This repository does not replace it.
+Local stdio Model Context Protocol (MCP) server for Vectali, authenticated with your server-side API key. Requires Node.js 20+.
 
-Node.js 20+. Clone, run `npm install && npm test`, then configure your client:
+> **Using ChatGPT, Claude Desktop, or Cursor remotely?** Prefer the hosted OAuth MCP server at `https://api.vectali.com/mcp` (no local build or API key config required). Use this package when you need a local stdio MCP server or local workspace file uploads.
 
-```json
-{"mcpServers":{"vectali-local":{"command":"node","args":["/absolute/path/vectali-mcp/dist/server.js"],"env":{"VECTALI_API_KEY":"SET_PRIVATELY_IN_YOUR_CLIENT"}}}}
+[Documentation](https://vectali.com/docs/) · [Code Examples](https://vectali.com/docs/code-examples/) · [API Keys](https://app.vectali.com/api) · [Pricing](https://vectali.com/pricing/#api) · [For Agents](https://vectali.com/agents/)
+
+## Install
+
+```bash
+git clone --branch v0.3.1 https://github.com/vectali/vectali-mcp.git
+cd vectali-mcp && npm install && npm run build
 ```
 
-Forge generates tool metadata for health, getAllowance, convertImage and getVector. Vectali's wrapper handles multipart and binary responses. Tool input schemas are derived from the runtime Zod definitions. convertImage accepts body.image = {content: BASE64, filename?, contentType?} or {path: LOCAL_PATH, filename?, contentType?}. Optional idempotency_key (or legacy headers["idempotency-key"]) defaults to UUID v4; the top-level key takes precedence. Supply and reuse key and bytes on retries. A successful conversion consumes one existing API credit. getVector returns a base64 embedded resource, preserving PDF/binary bytes. Local paths require VECTALI_WORKSPACE_ROOTS, a JSON array of absolute workspace directories (or createServer third argument {workspaceRoots: [...]}); local reads are disabled by default. Relative paths resolve against the first root. Absolute paths must fall within a configured root. Traversal, symlink components, non-regular files and files over 10 MiB are rejected. Only explicitly trusted workspace directories should be configured. The server never fetches arbitrary image URLs, purchases plans or modifies billing. There are no automatic retries.
+## Client Configuration
 
-Upload limits: 10 MiB, 4 million pixels, 4096 per side. Use local paths to avoid putting large base64 images in context. Base64 inputs are limited to 13,981,016 characters and decoded uploads to 10 MiB. Binary outputs can still exceed a host context limit. Keep keys private. [Generation source](https://github.com/vectali/api-tooling).
+```json
+{
+  "mcpServers": {
+    "vectali-local": {
+      "command": "node",
+      "args": ["/absolute/path/to/vectali-mcp/dist/server.js"],
+      "env": {
+        "VECTALI_API_KEY": "SET_PRIVATELY_IN_YOUR_CLIENT",
+        "VECTALI_WORKSPACE_ROOTS": "[\"/absolute/path/to/your/workspace\"]"
+      }
+    }
+  }
+}
+```
+
+## Tools Exposed
+
+| Tool | Description |
+| --- | --- |
+| `convertImage` | Traces an image into clean SVG paths. Accepts `{ path, filename?, contentType? }` (preferred to save LLM context tokens) or `{ content: BASE64, filename?, contentType? }`. Optional `idempotency_key`. |
+| `getVector` | Retrieves `svg`, `pdf`, `eps`, or `dxf` for a previous `conversion_id` as an embedded resource without spending another credit. |
+| `getAllowance` | Reads remaining API credits, monthly plan allowance, and free trial conversions. |
+| `health` | Public API health check. |
+
+## Local File Security
+
+- Local file reads are **disabled by default** until `VECTALI_WORKSPACE_ROOTS` is set to a JSON array of explicit, trusted absolute directories.
+- Path traversal, symlink escapes, non-regular files, and files over 10 MiB are rejected.
+- Base64 payloads are capped at 13,981,016 characters (10 MiB decoded).
+- Never fetches arbitrary URLs, never purchases plans, and never modifies billing.
+
+## Limits & Billing
+
+| Limit | Value |
+| --- | --- |
+| Input formats | PNG, JPG, GIF, BMP, WebP |
+| Output formats | SVG, PDF, EPS, DXF |
+| Max file size | 10 MiB |
+| Max resolution | 4,000,000 pixels (4096 px max per side) |
+| Billing | 3 free hosted trial conversions included; 1 credit per successful conversion, downloads are free |
+
+- **Idempotent retries:** Every conversion accepts an `Idempotency-Key` (auto-generated UUID v4 if omitted). Reuse the same key and image bytes after an uncertain network error to avoid double-charging.
+- **No automatic retries:** Failed requests raise a structured error with HTTP status, `X-Vectali-Request-Id`, and `Retry-After`.
+- **Server-side only:** Keep `VECTALI_API_KEY` in server environment variables, never in browser code, prompts, or Git.
+- **Safe transport defaults:** 260-second timeout, redirects disabled, and cookies ignored.
+
+---
+
+Apache-2.0 · Source & tests in [vectali/api-tooling](https://github.com/vectali/api-tooling) (`v0.3.1`).

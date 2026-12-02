@@ -1,5 +1,5 @@
 {
-  "pipeline_sha256": "beaf62726a8815022e473341f1a2855d6ce82cb2c74c8b6a5f68f4b096cec5c2",
+  "pipeline_sha256": "717296bbc165b677ba4936cae35c6fd0380910f7c7014f4b025ddc8594393d3a",
   "license_sha256": "a3079476c950413bc44b09219fe14c2ed9e6bb2f57c206168be01aa02f422941",
   "schema_sha256": "8207a092d091533edb0a699309eccde9757b6b72d8026659ed9b7ea66e95eddc",
   "forge": {
@@ -29,16 +29,17 @@
     "config/ruby.json": "ea3df000b487d84be3ae535f8f742fb4f03e5aa7bfe2982d625eb8e96d07a435"
   },
   "examples_sha256": "90df951e55887a9c899fcf85c6edf05bae2a8f172ac38f0016ef0a113cae12d9",
+  "readmes_sha256": "e266ff46f646840f6f63af88a4a10d4a7923b5553e07dadd862585b2f50ff2e6",
   "schema_projection_sha256": "5264c085e935db3e22f40fd8b95816af746a570c689742d5c9ba33d7a1c6b60c",
-  "additional_generator_sha256": "5f9aae8fb50b862bb327b29067fcb75210c30ea4db0924e13e165708c85be6fe",
-  "release_version": "0.3.0",
+  "additional_generator_sha256": "b968d5cc7dbd7a7c7c02f563c73825a1845bee7b0e21cd0ddb191c9bfcdd9f14",
+  "release_version": "0.3.1",
   "release": {
     "format": 1,
-    "version": "0.3.0",
+    "version": "0.3.1",
     "schema_version": "1.0.0",
     "schema_sha256": "8207a092d091533edb0a699309eccde9757b6b72d8026659ed9b7ea66e95eddc",
-    "source_commit": "50c63a2ee51b3a82cc01cfde85aa00ac61c627c0",
-    "generator_revision": "18bdfc18a2312a2dee036cdb48c419486b2adb8d"
+    "source_commit": "7ff3222c6168b5766143ff7cecf329920603e024",
+    "generator_revision": "6d7e34c05f9258b1f9f8d901260d3cc2a499fc9f"
   },
   "templates": {
     "templates/cli/cli.ts": "ff8b7a3e78c0355b2b8f7f77fe1af5834fd2a47dc44b6506bb1dd8d022a1794b",
