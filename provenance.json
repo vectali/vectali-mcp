@@ -25,13 +25,13 @@
   "readmes_sha256": "f42f5f4227ad8e6dff4d789f7613d3dfc1d006fa2f338d7968b56461d82b8075",
   "package_metadata_sha256": "ccbc6e94388faa4e0ab351deb236cd9c4a4dc0ab8d86f057554031ca1e0cfca0",
   "additional_generator_sha256": "bbe20b046b5b7a303e763a7554dba51691ff3fc4b1b63d5ff6b05755cf96b52f",
-  "release_version": "0.4.0",
+  "release_version": "0.4.1",
   "release": {
     "format": 1,
-    "version": "0.4.0",
+    "version": "0.4.1",
     "schema_version": "1.0.0",
     "schema_sha256": "8207a092d091533edb0a699309eccde9757b6b72d8026659ed9b7ea66e95eddc",
-    "source_commit": "5636a55d7a3922e5bb543e0ad095cfb7d386feeb",
+    "source_commit": "a6032ab463e4f42e523c866f1355118e564bd178",
     "generator_revision": "947e00c5c8dcb523f923802001de0c4dbcb553a8"
   },
   "templates": {

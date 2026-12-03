@@ -73,4 +73,4 @@ The server requires `VECTALI_API_KEY` in its environment at startup. Set `VECTAL
 
 ---
 
-Apache-2.0 · Source & tests in [vectali/api-tooling](https://github.com/vectali/api-tooling) (`v0.4.0`).
+Apache-2.0 · Source & tests in [vectali/api-tooling](https://github.com/vectali/api-tooling) (`v0.4.1`).
