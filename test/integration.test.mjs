@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer as httpServer } from "node:http";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createServer, inputSchemas } from "../dist/server.js";
 import { z } from "zod";
@@ -15,13 +16,32 @@ import {
   truncate,
   readFile,
 } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 
 const uuid4 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 const id = "123e4567-e89b-42d3-a456-426614174000";
+
+test("MCP initializes over stdio through its bin symlink", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "vectali-mcp-bin-"));
+  const client = new Client({ name: "vectali-bin-test", version: "1.0.0" });
+  t.after(async () => {
+    await client.close();
+    await rm(dir, { recursive: true, force: true });
+  });
+  const bin = join(dir, "vectali-mcp");
+  await symlink(resolve("dist/server.js"), bin);
+  await client.connect(
+    new StdioClientTransport({
+      command: process.execPath,
+      args: [bin],
+      env: { VECTALI_API_KEY: "test-only" },
+    }),
+  );
+  assert.equal(client.getServerVersion().name, "vectali-local");
+});
 
 test("MCP initialize/list/call, multipart, binary resources and no billing operations", async (t) => {
   const requests = [];

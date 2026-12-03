@@ -279,10 +279,10 @@ export function createServer(
   return server;
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
+const entry = process.argv[1]
+  ? await realpath(process.argv[1]).catch(() => undefined)
+  : undefined;
+if (entry && import.meta.url === pathToFileURL(entry).href) {
   const token = process.env.VECTALI_API_KEY;
 
   if (!token) {

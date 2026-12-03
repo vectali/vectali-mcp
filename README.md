@@ -14,23 +14,25 @@ Local stdio Model Context Protocol (MCP) server for Vectali, authenticated with 
 
 [Documentation](https://vectali.com/docs/) · [Code Examples](https://vectali.com/docs/code-examples/) · [API Keys](https://app.vectali.com/api) · [Pricing](https://vectali.com/pricing/#api) · [For Agents](https://vectali.com/agents/)
 
-## Install
+## Run with npx
 
-```bash
-git clone --branch v0.3.1 https://github.com/vectali/vectali-mcp.git
-cd vectali-mcp && npm install && npm run build
+```sh
+npx github:vectali/vectali-mcp
 ```
 
-## Client Configuration
+Once the package is published to npm, use `npx @vectali/mcp`.
+
+## Client configuration
+
+The server requires `VECTALI_API_KEY` in its environment at startup. Set `VECTALI_WORKSPACE_ROOTS` to enable uploads from specific local directories.
 
 ```json
 {
   "mcpServers": {
     "vectali-local": {
-      "command": "node",
-      "args": ["/absolute/path/to/vectali-mcp/dist/server.js"],
+      "command": "npx",
+      "args": ["--yes", "github:vectali/vectali-mcp"],
       "env": {
-        "VECTALI_API_KEY": "SET_PRIVATELY_IN_YOUR_CLIENT",
         "VECTALI_WORKSPACE_ROOTS": "[\"/absolute/path/to/your/workspace\"]"
       }
     }
