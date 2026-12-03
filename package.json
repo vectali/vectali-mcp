@@ -6,7 +6,7 @@
   "description": "Local stdio MCP adapter for the Vectali API.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/vectali/vectali-mcp.git"
+    "url": "git+https://github.com/vectali/vectali-mcp.git"
   },
   "bin": {
     "vectali-mcp": "dist/server.js"
@@ -33,5 +33,20 @@
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
     "zod": "4.6.7"
+  },
+  "homepage": "https://vectali.com",
+  "bugs": {
+    "url": "https://github.com/vectali/vectali-mcp/issues"
+  },
+  "keywords": [
+    "vectali",
+    "vectorization",
+    "raster-to-vector",
+    "svg",
+    "mcp"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }
