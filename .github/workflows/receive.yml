@@ -10,13 +10,15 @@ on:
         type: string
 permissions:
   contents: write
+  id-token: write
 concurrency:
   group: generated-release
   cancel-in-progress: false
 jobs:
   receive:
-    uses: vectali/api-tooling/.github/workflows/consume.yml@6d7e34c05f9258b1f9f8d901260d3cc2a499fc9f
+    uses: vectali/api-tooling/.github/workflows/consume.yml@b294543f3f59b660035d3b2a1def2db24a019561
     with:
       tag: ${{ inputs.tag || github.event.client_payload.tag }}
       target: mcp
-      pipeline_revision: 6d7e34c05f9258b1f9f8d901260d3cc2a499fc9f
+      pipeline_revision: b294543f3f59b660035d3b2a1def2db24a019561
+    secrets: inherit

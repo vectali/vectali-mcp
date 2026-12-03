@@ -1,0 +1,22 @@
+name: Publish tagged package
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published GitHub release tag (vX.Y.Z)
+        required: true
+        type: string
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: generated-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    uses: vectali/api-tooling/.github/workflows/publish-package.yml@b294543f3f59b660035d3b2a1def2db24a019561
+    with:
+      tag: ${{ inputs.tag }}
+      target: mcp
+      pipeline_revision: b294543f3f59b660035d3b2a1def2db24a019561
+    secrets: inherit
