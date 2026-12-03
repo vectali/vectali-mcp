@@ -4,8 +4,7 @@ import { createServer as httpServer } from "node:http";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { createServer, inputSchemas } from "../dist/server.js";
-import { z } from "zod";
+import { createServer, inputSchemas, parseInput } from "../dist/server.js";
 import Ajv2020 from "ajv/dist/2020.js";
 import {
   mkdtemp,
@@ -155,17 +154,11 @@ test("MCP initialize/list/call, multipart, binary resources and no billing opera
     ],
   };
   for (const tool of listed.tools) {
-    assert.deepEqual(
-      tool.inputSchema,
-      z.toJSONSchema(inputSchemas[tool.name], { io: "input" }),
-    );
+    assert.deepEqual(tool.inputSchema, inputSchemas[tool.name]);
     const validate = ajv.compile(tool.inputSchema);
     for (const example of examples[tool.name]) {
-      assert.equal(
-        validate(example),
-        inputSchemas[tool.name].safeParse(example).success,
-        JSON.stringify(example),
-      );
+      if (validate(example)) assert.doesNotThrow(() => parseInput(tool.name, example));
+      else assert.throws(() => parseInput(tool.name, example), /Invalid tool arguments/);
     }
   }
   assert.deepEqual(listed.tools.map((t) => t.name).sort(), [

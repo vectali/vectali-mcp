@@ -8,9 +8,9 @@
 
 # Vectali Local MCP Server
 
-Local stdio Model Context Protocol (MCP) server for Vectali, authenticated with your server-side API key. Requires Node.js 20+.
+Local stdio Model Context Protocol (MCP) server for Vectali, authenticated with your server-side API key. Requires Node.js 20+ and has no external runtime dependencies.
 
-> **Using ChatGPT, Claude Desktop, or Cursor remotely?** Prefer the hosted OAuth MCP server at `https://api.vectali.com/mcp` (no local build or API key config required). Use this package when you need a local stdio MCP server or local workspace file uploads.
+> For remote MCP connections, use the hosted OAuth endpoint at `https://api.vectali.com/mcp`. Use the local package for stdio connections and workspace file uploads.
 
 [Documentation](https://vectali.com/docs/) · [Code Examples](https://vectali.com/docs/code-examples/) · [API Keys](https://app.vectali.com/api) · [Pricing](https://vectali.com/pricing/#api) · [For Agents](https://vectali.com/agents/)
 
@@ -73,4 +73,4 @@ The server requires `VECTALI_API_KEY` in its environment at startup. Set `VECTAL
 
 ---
 
-Apache-2.0 · Source & tests in [vectali/api-tooling](https://github.com/vectali/api-tooling) (`v0.3.1`).
+Apache-2.0 · Source & tests in [vectali/api-tooling](https://github.com/vectali/api-tooling) (`v0.4.0`).

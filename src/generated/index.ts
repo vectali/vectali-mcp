@@ -4,7 +4,7 @@
 import type { Tool } from "./_/tool.js";
 import { tools as rootTools } from "./tools.js";
 
-export { operation, registerTools } from './_/tool.js';
+export { operation } from './_/tool.js';
 
 /**
  * The API the tools call.

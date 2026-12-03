@@ -3,67 +3,13 @@ import { pathToFileURL } from "node:url";
 import { constants } from "node:fs";
 import { lstat, open, realpath } from "node:fs/promises";
 import { basename, isAbsolute, relative, resolve, sep } from "node:path";
-import { z } from "zod";
-import {
-  formats,
-  idempotencyPattern,
-  limits,
-  version,
-} from "./sdk/contract.js";
-import { Server } from "@modelcontextprotocol/server";
-import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
+import { limits, version } from "./sdk/contract.js";
 import { tools as generatedTools } from "./generated/index.js";
 import { createClient, ApiError } from "./sdk/index.js";
+import { inputSchemas, parseInput } from "./input.js";
+import { stdioTransport, toolServer } from "./stdio.js";
 
-const imageOptions = {
-  filename: z.string().max(255).optional(),
-  contentType: z.string().max(128).default("application/octet-stream"),
-};
-
-// One definition drives both MCP discovery and runtime parsing.
-export const inputSchemas = {
-  health: z.strictObject({}),
-  getAllowance: z.strictObject({}),
-  convertImage: z.strictObject({
-    body: z.strictObject({
-      image: z.union([
-        z.strictObject({
-          content: z
-            .string()
-            .min(1)
-            .max(Math.ceil(limits.bytes / 3) * 4)
-            .regex(
-              /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/,
-            ),
-          ...imageOptions,
-        }),
-        z.strictObject({
-          path: z
-            .string()
-            .min(1)
-            .max(4096)
-            .regex(/^[^\0]+$/),
-          ...imageOptions,
-        }),
-      ]),
-    }),
-    idempotency_key: z
-      .string()
-      .regex(new RegExp(idempotencyPattern))
-      .optional(),
-    headers: z
-      .strictObject({
-        "idempotency-key": z
-          .string()
-          .regex(new RegExp(idempotencyPattern))
-          .optional(),
-      })
-      .optional(),
-  }),
-  getVector: z.strictObject({
-    path: z.strictObject({ conversion_id: z.uuid(), format: z.enum(formats) }),
-  }),
-};
+export { inputSchemas, parseInput };
 
 export interface ServerOptions {
   workspaceRoots?: readonly string[];
@@ -156,11 +102,6 @@ export function createServer(
     throw new Error("Configure at most 16 absolute workspace roots.");
   const client = createClient({ token, baseUrl });
 
-  const server = new Server(
-    { name: "vectali-local", version },
-    { capabilities: { tools: {} } },
-  );
-
   const tools = generatedTools.map((tool) => ({
     name: tool.name,
     description:
@@ -168,26 +109,20 @@ export function createServer(
       (tool.name === "convertImage"
         ? "\nSupply body.image as {path: LOCAL_PATH} within configured workspace roots or {content: BASE64}; optional filename/contentType. Maximum 10 MiB. This spends one existing API credit. Optional idempotency_key (or legacy headers['idempotency-key']) defaults to UUID v4. Supply and reuse the same key and bytes on retries."
         : ""),
-    inputSchema: z.toJSONSchema(
-      inputSchemas[tool.name as keyof typeof inputSchemas],
-      { io: "input" },
-    ) as typeof tool.inputSchema,
+    inputSchema: inputSchemas[tool.name as keyof typeof inputSchemas],
     annotations: tool.annotations,
   }));
 
-  server.setRequestHandler("tools/list", async () => ({ tools }));
-  server.setRequestHandler("tools/call", async (request) => {
-    const a = request.params.arguments ?? {};
-
+  return toolServer(version, tools, async (name, args) => {
     try {
       if (
-        request.params.name === "health" ||
-        request.params.name === "getAllowance"
+        name === "health" ||
+        name === "getAllowance"
       ) {
-        inputSchemas[request.params.name].parse(a);
+        parseInput(name, args);
 
         const result =
-          request.params.name === "health"
+          name === "health"
             ? await client.health()
             : await client.getAllowance();
 
@@ -197,8 +132,8 @@ export function createServer(
         };
       }
 
-      if (request.params.name === "convertImage") {
-        const parsed = inputSchemas.convertImage.parse(a);
+      if (name === "convertImage") {
+        const parsed = parseInput(name, args);
         const image = parsed.body.image;
         const bytes =
           "path" in image
@@ -209,7 +144,7 @@ export function createServer(
 
         const result = await client.convertImage({
           image: new Blob([new Uint8Array(bytes)], {
-            type: image.contentType,
+            type: image.contentType ?? "application/octet-stream",
           }),
           filename:
             image.filename ??
@@ -235,8 +170,8 @@ export function createServer(
         };
       }
 
-      if (request.params.name === "getVector") {
-        const { path } = inputSchemas.getVector.parse(a);
+      if (name === "getVector") {
+        const { path } = parseInput(name, args);
 
         const result = await client.getVector({
           conversionId: path.conversion_id,
@@ -275,8 +210,6 @@ export function createServer(
       };
     }
   });
-
-  return server;
 }
 
 const entry = process.argv[1]
@@ -288,21 +221,16 @@ if (entry && import.meta.url === pathToFileURL(entry).href) {
   if (!token) {
     console.error("Set VECTALI_API_KEY in your environment.");
     process.exitCode = 1;
-  } else
-    Promise.resolve()
-      .then(() =>
-        createServer(token, process.env.VECTALI_BASE_URL, {
-          workspaceRoots: process.env.VECTALI_WORKSPACE_ROOTS
-            ? z
-                .array(z.string())
-                .max(16)
-                .parse(JSON.parse(process.env.VECTALI_WORKSPACE_ROOTS))
-            : [],
-        }),
-      )
-      .then((server) => server.connect(new StdioServerTransport()))
-      .catch(() => {
-        console.error("Could not start Vectali MCP server.");
-        process.exitCode = 1;
-      });
+  } else {
+    try {
+      const workspaceRoots: unknown = JSON.parse(process.env.VECTALI_WORKSPACE_ROOTS ?? "[]");
+      if (!Array.isArray(workspaceRoots) || workspaceRoots.some((root) => typeof root !== "string"))
+        throw new Error("Workspace roots must be an array of paths.");
+      await createServer(token, process.env.VECTALI_BASE_URL, { workspaceRoots })
+        .connect(stdioTransport());
+    } catch {
+      console.error("Could not start Vectali MCP server.");
+      process.exitCode = 1;
+    }
+  }
 }

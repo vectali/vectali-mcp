@@ -122,6 +122,8 @@ export interface Operation {
    * Reads a raw binary success body as Uint8Array instead of JSON.
    */
   responseType?: 'bytes';
+  /** Whether each declared success status or range carries a binary body. */
+  binaryResponses?: Record<string, boolean>;
   /**
    * The declared error responses, by status, range such as "4XX", or
    * "default": the codec of the body, true for a JSON body with nothing to
@@ -270,9 +272,10 @@ export class Transport {
     const headers = new Headers({ accept: operation.responseType === 'bytes' ? '*/*' : 'application/json' });
     headers.set('authorization', `Bearer ${this.#options.token}`);
     const init: RequestInit = { method: operation.method, headers };
+    const multipart = operation.contentType === 'multipart/form-data';
     const body = this.#body(operation, request);
     if (body !== undefined) {
-      if (operation.contentType?.toLowerCase() === 'multipart/form-data') {
+      if (multipart) {
         if (!(body instanceof FormData)) {
           throw new TypeError('multipart body must be FormData');
         }
@@ -288,7 +291,7 @@ export class Transport {
     new Headers(options?.headers).forEach((value, key) => {
       headers.set(key, value);
     });
-    if (operation.contentType?.toLowerCase() === 'multipart/form-data') {
+    if (multipart) {
       // fetch adds the boundary. A caller-supplied media type cannot describe it.
       headers.delete('content-type');
     }
@@ -302,9 +305,11 @@ export class Transport {
       throw await apiError(operation, response);
     }
     if (operation.responseType === 'bytes') {
-      return response.status === 204 || response.status === 205
-        ? undefined
-        : new Uint8Array(await response.arrayBuffer());
+      const hasBody = operation.binaryResponses?.[response.status] ?? operation.binaryResponses?.['2XX'];
+      if (hasBody === false || response.status === 204 || response.status === 205) {
+        return undefined;
+      }
+      return new Uint8Array(await response.arrayBuffer());
     }
     if (operation.response === undefined) {
       return undefined;

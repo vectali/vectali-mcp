@@ -1,13 +1,28 @@
 {
   "name": "@vectali/mcp",
-  "version": "0.3.1",
-  "type": "module",
   "license": "Apache-2.0",
-  "description": "Local stdio MCP adapter for the Vectali API.",
+  "homepage": "https://vectali.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vectali/vectali-mcp.git"
   },
+  "bugs": {
+    "url": "https://github.com/vectali/vectali-mcp/issues"
+  },
+  "keywords": [
+    "vectali",
+    "vectorization",
+    "raster-to-vector",
+    "svg",
+    "mcp"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "version": "0.4.0",
+  "type": "module",
+  "description": "Local stdio MCP adapter for the Vectali API.",
   "bin": {
     "vectali-mcp": "dist/server.js"
   },
@@ -30,24 +45,5 @@
     "@types/node": "20.19.43",
     "@modelcontextprotocol/sdk": "1.32.1",
     "ajv": "8.20.0"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/server": "2.4.0",
-    "zod": "4.6.7"
-  },
-  "homepage": "https://vectali.com",
-  "bugs": {
-    "url": "https://github.com/vectali/vectali-mcp/issues"
-  },
-  "keywords": [
-    "vectali",
-    "vectorization",
-    "raster-to-vector",
-    "svg",
-    "mcp"
-  ],
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
   }
 }
