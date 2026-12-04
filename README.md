@@ -17,10 +17,8 @@ Local stdio Model Context Protocol (MCP) server for Vectali, authenticated with 
 ## Run with npx
 
 ```sh
-npx github:vectali/vectali-mcp
+npx -y @vectali/mcp
 ```
-
-Once the package is published to npm, use `npx @vectali/mcp`.
 
 ## Client configuration
 
@@ -31,7 +29,7 @@ The server requires `VECTALI_API_KEY` in its environment at startup. Set `VECTAL
   "mcpServers": {
     "vectali-local": {
       "command": "npx",
-      "args": ["--yes", "github:vectali/vectali-mcp"],
+      "args": ["-y", "@vectali/mcp"],
       "env": {
         "VECTALI_WORKSPACE_ROOTS": "[\"/absolute/path/to/your/workspace\"]"
       }
