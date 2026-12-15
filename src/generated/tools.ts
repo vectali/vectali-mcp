@@ -11,12 +11,40 @@ export const tools: readonly Tool[] = [
   {
     name: "convertImage",
     title: "Convert a PNG, JPG, GIF, BMP or WebP into SVG",
-    description: "Use for user-requested vectorization. Maximum 10 MiB and 4000000 pixels (4096 per side). Requires remaining monthly API allowance or granted API credits. One successful request consumes one conversion. Reuse the same Idempotency-Key and image when retrying. Processing can take up to 240 seconds. Plan-based limits are shared across API keys, browser sessions, legacy routes and MCP. Starter permits 60 requests/minute, 6 conversion/export attempts/minute and one concurrent engine job; larger plans permit 120–300 requests/minute, 12–60 engine attempts/minute and two concurrent engine jobs. See x-vectali-plan-limits and https://vectali.com/docs/api-lifecycle/#rate-limits. PDF/EPS/DXF exports share the engine budget; saved SVG downloads do not. Attempts, including invalid requests and completed retries, count toward the minute budget. RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset and RateLimit-Scope identify the applicable window; Retry-After accompanies 429. Concurrency limits return concurrency_limited and X-Concurrency-Limit. Photos and tiny details may need manual cleanup.\n\nPOST /api/v1/vectorize",
+    description: "Use for user-requested vectorization. Uploads up to 10 MiB. The hosted API and remote MCP accept 36 MP and 8,192 px per side. Larger accepted inputs are automatically resized to the browser preview limits of 4 MP and 4,096 px per side before tracing. One successful new trace uses one hosted conversion. Active monthly allowances are used first, then lifetime trials, then grants. Storage defaults to true. Send store=false for a one-time SVG response with stored: false. Billing and operational metadata remain. Saved downloads and completed replay require storage. Retrying a completed stateless request returns 409 result_unavailable. Reuse the same Idempotency-Key, image and background options when retrying. The optional remove_background field defaults to preserve. The background_path result also appears in the X-Vectali-Background-Path response header. Flat logos typically complete in under 1 second and dense illustrations in 7 to 15 seconds (API timeout 240 seconds, SDK timeout 260 seconds). Image size, complexity, hardware, network and queue time affect latency. Plan-based limits are shared across API keys, browser sessions, legacy routes and MCP. Starter permits 60 requests/minute, 6 conversion/export attempts/minute and one concurrent engine job; larger plans permit 120–300 requests/minute, 12–60 engine attempts/minute and two concurrent engine jobs. See x-vectali-plan-limits and https://vectali.com/docs/api-lifecycle/#rate-limits. PDF/EPS/DXF exports share the engine budget; saved SVG downloads do not. Attempts, including invalid requests and completed retries, count toward the minute budget. RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset and RateLimit-Scope identify the applicable window; Retry-After accompanies 429. Concurrency limits return concurrency_limited and X-Concurrency-Limit. For clean typography and thin strokes, use high-contrast source artwork and compare the export at its intended scale.\n\nPOST /api/v1/vectorize",
     inputSchema: {
       type: "object",
       properties: {
         "body": {
           "properties": {
+            "enhance": {
+              "default": "off",
+              "description": "off disables pre-trace neural restoration (default). auto runs 2x restoration automatically on small or low-resolution artwork up to 512 px per side. clean2x forces 2x pre-trace restoration via Vectali-Clean2x on inputs up to 1024 px per side and 524,288 pixels.",
+              "enum": [
+                "off",
+                "auto",
+                "clean2x"
+              ],
+              "type": "string"
+            },
+            "geometric_snap": {
+              "description": "off preserves default fitting. standard recovers source-supported corners, lines and circular arcs. cad retains exact circular geometry for CAD export.",
+              "enum": [
+                "off",
+                "standard",
+                "cad"
+              ],
+              "type": "string"
+            },
+            "geometry_snap": {
+              "description": "Compatibility alias for geometric_snap.",
+              "enum": [
+                "off",
+                "standard",
+                "cad"
+              ],
+              "type": "string"
+            },
             "image": {
               "anyOf": [
                 {
@@ -41,7 +69,38 @@ export const tools: readonly Tool[] = [
                   "type": "object"
                 }
               ],
-              "description": "PNG, JPG, GIF, BMP or WebP, up to 10485760 bytes and 4000000 pixels (4096 per side)."
+              "description": "PNG, JPG, GIF, BMP or WebP, up to 10485760 bytes and 36000000 pixels (8192 per side). Larger accepted inputs are automatically downscaled to fit 4000000 pixels and 4096 per side before tracing."
+            },
+            "palette": {
+              "description": "Comma-separated list of 1 to 32 distinct #RRGGBB brand colors. Locks all region colors to these exact hex values; transparency is preserved separately.",
+              "type": "string"
+            },
+            "remove_background": {
+              "default": "preserve",
+              "description": "preserve keeps the original background (default). auto removes uniform solid or fake checkerboard backgrounds on flat graphics and logos, keeps white badge interiors and opens letter counters. On photos, auto isolates the subject when possible. Transparent images keep their alpha. graphic applies deterministic border and checkerboard removal to logos, badges and shaded graphics on a uniform sheet.",
+              "enum": [
+                "preserve",
+                "auto",
+                "graphic"
+              ],
+              "type": "string"
+            },
+            "remove_checkerboard": {
+              "description": "Set to true to remove only a detected fake checkerboard. Use only with remove_background omitted or set to preserve.",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            },
+            "store": {
+              "default": "true",
+              "description": "Save the input and SVG for downloads and completed retries. With store=false, save the returned SVG immediately. Billing and operational metadata remain.",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
             }
           },
           "required": [
@@ -53,7 +112,7 @@ export const tools: readonly Tool[] = [
           "additionalProperties": false,
           "properties": {
             "idempotency-key": {
-              "description": "Recommended: reuse the same key with identical image bytes when retrying. Different bytes with a completed key return 409 idempotency_conflict. Omission creates a fresh key per call.",
+              "description": "Recommended: reuse the same key with identical image bytes and cleanup options when retrying a stored conversion. Different bytes or cleanup options with a completed key return 409 idempotency_conflict. Omission creates a fresh key per call.",
               "type": "string"
             }
           },
@@ -136,7 +195,7 @@ export const tools: readonly Tool[] = [
   {
     name: "getAllowance",
     title: "Read current account allowance",
-    description: "Read monthly API allowance (apiStarter.remaining), free lifetime API trial conversions (freeApiConversions.remaining), and total non-subscription API credits (apiCredits.available, which combines free trial conversions and apiCredits.granted). Total available conversions is apiStarter.remaining + apiCredits.available; free trials and granted credits work without a subscription. No purchases or changes. Account request limits depend on the active API plan and are shared with legacy routes and MCP; see x-vectali-plan-limits.\n\nGET /api/v1/billing",
+    description: "Read monthly Web Pro allowance (webPro.apiConversions.remaining), monthly API plan allowance (apiStarter.remaining), free lifetime API trial conversions (freeApiConversions.remaining), and total non-subscription API credits (apiCredits.available, which combines free trial conversions and apiCredits.granted). Total available conversions is webPro.apiConversions.remaining + apiStarter.remaining + apiCredits.available; free trials and granted credits work without a subscription. No purchases or changes. Account request limits depend on the active API plan and are shared with legacy routes and MCP; see x-vectali-plan-limits.\n\nGET /api/v1/billing",
     inputSchema: {
       type: "object",
       properties: {},

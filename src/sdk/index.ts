@@ -24,8 +24,10 @@ export type { BillingSummary } from "./generated/models.js";
 
 export type VectorFormat = (typeof formats)[number];
 
-export interface VectaliOptions
-  extends Omit<ClientOptions, "baseUrl" | "token"> {
+export interface VectaliOptions extends Omit<
+  ClientOptions,
+  "baseUrl" | "token"
+> {
   baseUrl?: string;
   token?: string;
   apiKey?: string;
@@ -36,12 +38,26 @@ export interface ConvertOptions {
   filename?: string;
   contentType?: string;
   idempotencyKey?: string;
+  removeBackground?: string;
+  removeCheckerboard?: boolean;
+  enhance?: string;
+  palette?: string | readonly string[];
+  geometricSnap?: string;
+  geometrySnap?: string;
+  store?: boolean;
 }
 
 export interface ConvertImageRequest {
   image: Blob;
   filename?: string;
   idempotencyKey?: string;
+  removeBackground?: string;
+  removeCheckerboard?: boolean;
+  enhance?: string;
+  palette?: string | readonly string[];
+  geometricSnap?: string;
+  geometrySnap?: string;
+  store?: boolean;
 }
 
 export interface DownloadRequest {
@@ -178,6 +194,20 @@ export class Vectali {
       );
     const body = new FormData();
     body.set("image", input.image, input.filename ?? "image.png");
+    const options = {
+      remove_background: input.removeBackground,
+      remove_checkerboard: input.removeCheckerboard,
+      enhance: input.enhance,
+      palette:
+        typeof input.palette === "string"
+          ? input.palette
+          : input.palette?.join(","),
+      geometric_snap: input.geometricSnap,
+      geometry_snap: input.geometrySnap,
+      store: input.store,
+    };
+    for (const [name, value] of Object.entries(options))
+      if (value !== undefined) body.set(name, String(value));
 
     let response!: Response;
     const headers = new Headers(call?.headers);

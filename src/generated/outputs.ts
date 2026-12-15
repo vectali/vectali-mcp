@@ -194,6 +194,25 @@ export const BillingSummary: JSONObject = {
         "active": {
           "type": "boolean"
         },
+        "apiConversions": {
+          "properties": {
+            "limit": {
+              "type": "integer"
+            },
+            "remaining": {
+              "type": "integer"
+            },
+            "used": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "limit",
+            "used",
+            "remaining"
+          ],
+          "type": "object"
+        },
         "cancelAtPeriodEnd": {
           "type": "boolean"
         },
@@ -252,8 +271,29 @@ export const Conversion: JSONObject = {
       ],
       "type": "integer"
     },
+    "background_path": {
+      "enum": [
+        "preserved",
+        "already_transparent",
+        "deterministic_solid",
+        "deterministic_checkerboard",
+        "needs_neural",
+        "neural_foreground"
+      ],
+      "type": "string"
+    },
+    "checkerboard_detected": {
+      "type": "boolean"
+    },
     "conversion_id": {
       "format": "uuid",
+      "type": "string"
+    },
+    "enhance_path": {
+      "enum": [
+        "off",
+        "clean2x"
+      ],
       "type": "string"
     },
     "format": {
@@ -272,6 +312,12 @@ export const Conversion: JSONObject = {
       "type": "integer"
     },
     "reused_result": {
+      "type": "boolean"
+    },
+    "stored": {
+      "enum": [
+        false
+      ],
       "type": "boolean"
     },
     "svg": {

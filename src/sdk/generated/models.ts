@@ -12,12 +12,24 @@ export interface BillingSummary {
   freeExports: { limit: 3; remaining: number; used: number };
   mode: "test" | "live";
   webCredits: { available: number };
-  webPro: { active: boolean; cancelAtPeriodEnd: boolean; currentPeriodEnd: string | null; status: string | null };
+  webPro: { active: boolean; apiConversions?: { limit: number; remaining: number; used: number }; cancelAtPeriodEnd: boolean; currentPeriodEnd: string | null; status: string | null };
 }
 
 export interface Conversion {
   allowanceUsedThisCall?: 0 | 1;
+  /**
+   * Background processing path. neural_foreground means the photo background
+   * was removed. needs_neural means the background was kept. Transparent images
+   * retain their alpha.
+   */
+  backgroundPath?: "preserved" | "already_transparent" | "deterministic_solid" | "deterministic_checkerboard" | "needs_neural" | "neural_foreground";
+  checkerboardDetected?: boolean;
   conversionId: string;
+  /**
+   * Pre-trace restoration path. clean2x means the input was restored and
+   * upscaled 2x by Vectali-Clean2x before tracing.
+   */
+  enhancePath?: "off" | "clean2x";
   format: "svg";
   optimizedBytes: number;
   /**
@@ -27,6 +39,11 @@ export interface Conversion {
   paths: number;
   processingMs: number;
   reusedResult?: boolean;
+  /**
+   * Present only for a stateless conversion. The conversion ID cannot retrieve
+   * artwork.
+   */
+  stored?: false;
   svg: string;
 }
 
@@ -37,7 +54,10 @@ export interface Error {
 
 export const ConversionCodec = object([
   ["allowance_used_this_call", "allowanceUsedThisCall"],
+  ["background_path", "backgroundPath"],
+  ["checkerboard_detected", "checkerboardDetected"],
   ["conversion_id", "conversionId"],
+  ["enhance_path", "enhancePath"],
   ["optimized_bytes", "optimizedBytes"],
   ["processing_ms", "processingMs"],
   ["reused_result", "reusedResult"],

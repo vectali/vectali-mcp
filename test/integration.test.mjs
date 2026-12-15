@@ -71,7 +71,24 @@ test("MCP initialize/list/call, multipart, binary resources and no billing opera
       const chunks = [];
 
       for await (const c of req) chunks.push(c);
-      assert.ok(Buffer.concat(chunks).includes(Buffer.from([0, 127, 255])));
+      const body = Buffer.concat(chunks);
+      assert.ok(body.includes(Buffer.from([0, 127, 255])));
+      const form = await new Response(body, {
+        headers: { "Content-Type": req.headers["content-type"] },
+      }).formData();
+      assert.deepEqual(
+        Object.fromEntries([...form].filter(([name]) => name !== "image")),
+        req.headers["idempotency-key"] === "request-mcp-123"
+          ? {
+              remove_background: "graphic",
+              remove_checkerboard: "false",
+              enhance: "clean2x",
+              palette: "#1A2B3C,#FF5500",
+              geometric_snap: "cad",
+              store: "false",
+            }
+          : {},
+      );
       res.setHeader("Content-Type", "application/json");
       res.end(
         JSON.stringify({
@@ -82,6 +99,10 @@ test("MCP initialize/list/call, multipart, binary resources and no billing opera
           processing_ms: 2,
           optimized_bytes: 6,
           allowance_used_this_call: 1,
+          background_path: "deterministic_solid",
+          enhance_path: "clean2x",
+          checkerboard_detected: false,
+          stored: false,
         }),
       );
 
@@ -157,8 +178,13 @@ test("MCP initialize/list/call, multipart, binary resources and no billing opera
     assert.deepEqual(tool.inputSchema, inputSchemas[tool.name]);
     const validate = ajv.compile(tool.inputSchema);
     for (const example of examples[tool.name]) {
-      if (validate(example)) assert.doesNotThrow(() => parseInput(tool.name, example));
-      else assert.throws(() => parseInput(tool.name, example), /Invalid tool arguments/);
+      if (validate(example))
+        assert.doesNotThrow(() => parseInput(tool.name, example));
+      else
+        assert.throws(
+          () => parseInput(tool.name, example),
+          /Invalid tool arguments/,
+        );
     }
   }
   assert.deepEqual(listed.tools.map((t) => t.name).sort(), [
@@ -189,6 +215,12 @@ test("MCP initialize/list/call, multipart, binary resources and no billing opera
     name: "convertImage",
     arguments: {
       body: {
+        remove_background: "graphic",
+        remove_checkerboard: false,
+        enhance: "clean2x",
+        palette: "#1A2B3C,#FF5500",
+        geometric_snap: "cad",
+        store: false,
         image: {
           content: "AH//",
           filename: "sticker.png",
@@ -201,6 +233,13 @@ test("MCP initialize/list/call, multipart, binary resources and no billing opera
 
   assert.notEqual(converted.isError, true);
   assert.equal(converted.structuredContent.conversion_id, id);
+  assert.equal(
+    converted.structuredContent.background_path,
+    "deterministic_solid",
+  );
+  assert.equal(converted.structuredContent.enhance_path, "clean2x");
+  assert.equal(converted.structuredContent.checkerboard_detected, false);
+  assert.equal(converted.structuredContent.stored, false);
 
   const downloaded = await client.callTool({
     name: "getVector",

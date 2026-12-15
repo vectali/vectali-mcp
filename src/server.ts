@@ -115,10 +115,7 @@ export function createServer(
 
   return toolServer(version, tools, async (name, args) => {
     try {
-      if (
-        name === "health" ||
-        name === "getAllowance"
-      ) {
+      if (name === "health" || name === "getAllowance") {
         parseInput(name, args);
 
         const result =
@@ -150,6 +147,13 @@ export function createServer(
             image.filename ??
             ("path" in image ? basename(image.path) : "image.png"),
           idempotencyKey: key,
+          removeBackground: parsed.body.remove_background,
+          removeCheckerboard: parsed.body.remove_checkerboard,
+          enhance: parsed.body.enhance,
+          palette: parsed.body.palette,
+          geometricSnap: parsed.body.geometric_snap,
+          geometrySnap: parsed.body.geometry_snap,
+          store: parsed.body.store,
         });
 
         // The output schema describes wire names; the TypeScript client uses camelCase.
@@ -162,6 +166,10 @@ export function createServer(
           optimized_bytes: result.optimizedBytes,
           allowance_used_this_call: result.allowanceUsedThisCall,
           reused_result: result.reusedResult,
+          background_path: result.backgroundPath,
+          enhance_path: result.enhancePath,
+          checkerboard_detected: result.checkerboardDetected,
+          stored: result.stored,
         };
 
         return {
@@ -223,11 +231,17 @@ if (entry && import.meta.url === pathToFileURL(entry).href) {
     process.exitCode = 1;
   } else {
     try {
-      const workspaceRoots: unknown = JSON.parse(process.env.VECTALI_WORKSPACE_ROOTS ?? "[]");
-      if (!Array.isArray(workspaceRoots) || workspaceRoots.some((root) => typeof root !== "string"))
+      const workspaceRoots: unknown = JSON.parse(
+        process.env.VECTALI_WORKSPACE_ROOTS ?? "[]",
+      );
+      if (
+        !Array.isArray(workspaceRoots) ||
+        workspaceRoots.some((root) => typeof root !== "string")
+      )
         throw new Error("Workspace roots must be an array of paths.");
-      await createServer(token, process.env.VECTALI_BASE_URL, { workspaceRoots })
-        .connect(stdioTransport());
+      await createServer(token, process.env.VECTALI_BASE_URL, {
+        workspaceRoots,
+      }).connect(stdioTransport());
     } catch {
       console.error("Could not start Vectali MCP server.");
       process.exitCode = 1;
