@@ -14,9 +14,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    uses: vectali/api-tooling/.github/workflows/publish-package.yml@947e00c5c8dcb523f923802001de0c4dbcb553a8
+    uses: vectali/api-tooling/.github/workflows/publish-package.yml@f0af0ff80f96a77095fc2b9ae515ffeee5048999
     with:
       tag: ${{ inputs.tag }}
       target: mcp
-      pipeline_revision: 947e00c5c8dcb523f923802001de0c4dbcb553a8
+      pipeline_revision: f0af0ff80f96a77095fc2b9ae515ffeee5048999
     secrets: inherit
