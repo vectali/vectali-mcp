@@ -54,17 +54,21 @@ The server requires `VECTALI_API_KEY` in its environment at startup. Set `VECTAL
 - Base64 payloads are capped at 13,981,016 characters (10 MiB decoded).
 - Never fetches arbitrary URLs, never purchases plans, and never modifies billing.
 
-## Limits & Billing
+## Pricing
 
-| Limit | Value |
-| --- | --- |
-| Input formats | PNG, JPG, GIF, BMP, WebP |
-| Output formats | SVG, PDF, EPS, DXF |
-| Max file size | 10 MiB |
-| Max resolution | 4,000,000 pixels (4096 px max per side) |
-| Billing | 3 free hosted trial conversions included; 1 credit per successful conversion, downloads are free |
+Every verified account includes **3 free lifetime hosted trial conversions**. No credit card required.
 
-- **Idempotent retries:** Every conversion accepts an `Idempotency-Key` (auto-generated UUID v4 if omitted). Reuse the same key and image bytes after an uncertain network error to avoid double-charging.
+[Monthly API plans](https://vectali.com/pricing/#api) range from **$19/month for 500 conversions** (about $0.038 per image) to **$1,199/month for 100,000 conversions** (about $0.012 per image). These rates assume you use the full monthly allowance. The REST API, SDKs, CLI, and MCP share one allowance.
+
+One credit covers one successful new conversion. Failed conversions use no credits. Stored conversions include **SVG, PDF, EPS, and DXF** downloads. With `store=false`, you get the SVG immediately and cannot download any format later.
+
+## Image limits
+
+The hosted API and remote MCP accept PNG, JPG, GIF, BMP, and WebP files up to **10 MiB**, **36 MP**, and **8,192 px per side**. If an image exceeds **4 MP** or **4,096 px per side**, the service automatically resizes it to fit both limits before tracing.
+
+## Requests and retries
+
+- **Idempotent retries:** Every conversion accepts an `Idempotency-Key` (auto-generated UUID v4 if omitted). For stored conversions, retry with the same key, image bytes, and cleanup options to recover the result without using another credit.
 - **No automatic retries:** Failed requests raise a structured error with HTTP status, `X-Vectali-Request-Id`, and `Retry-After`.
 - **Server-side only:** Keep `VECTALI_API_KEY` in server environment variables, never in browser code, prompts, or Git.
 - **Safe transport defaults:** 260-second timeout, redirects disabled, and cookies ignored.
